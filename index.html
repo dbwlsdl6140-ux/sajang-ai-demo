@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF5EC">
+<title>사장님 AI 비서 · 샘플 데모</title>
+<style>
+  :root{
+    --cream:#FBF5EC;
+    --cream-2:#F5EBDD;
+    --card:#FFFFFF;
+    --ink:#2E211A;
+    --ink-2:#6B574B;
+    --ink-3:#9C8879;
+    --line:#EBDFD1;
+    --line-2:#F1E7DA;
+    --accent:#C0603C;
+    --accent-deep:#A44E2E;
+    --accent-soft:#FBEAE1;
+    --gold:#D3A24C;
+    --green:#4E7A5A;
+    --shadow:0 12px 28px -20px rgba(84,52,32,.55);
+    --shadow-2:0 18px 40px -26px rgba(84,52,32,.6);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",system-ui,-apple-system,sans-serif;
+    background:#E9DFD2;
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    overflow-x:hidden;
+  }
+  .app{
+    position:relative;
+    width:100%;
+    max-width:430px;
+    margin:0 auto;
+    min-height:100vh;
+    background:
+      radial-gradient(120% 50% at 50% 0%, #FFF8ED 0%, #FBF5EC 52%, #F7EFE4 100%);
+    box-shadow:0 0 70px rgba(84,52,32,.14);
+    display:flex;
+    flex-direction:column;
+  }
+
+  /* ── 상단바 ───────────────────────────── */
+  .topbar{
+    position:sticky;top:0;z-index:20;
+    display:flex;align-items:center;gap:10px;
+    padding:13px 18px 11px;
+    background:linear-gradient(180deg, #FBF5EC, rgba(251,245,236,.97));
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid rgba(235,223,209,.75);
+  }
+  .brand-mark{
+    width:36px;height:36px;border-radius:12px;flex:0 0 auto;
+    background:linear-gradient(150deg,#4C3427,#2A1D16);
+    color:#F7E8D3;display:grid;place-items:center;font-size:16px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 6px 14px -8px rgba(46,33,26,.8);
+  }
+  .brand-text{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .brand-text b{font-size:14.5px;letter-spacing:-.3px}
+  .brand-text span{font-size:11.5px;color:var(--ink-3);letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .demo-pill{
+    margin-left:auto;flex:0 0 auto;
+    font-size:10.5px;font-weight:700;letter-spacing:.2px;
+    color:#9A6B33;background:#FCF1DE;
+    border:1px solid #EFDAB5;border-radius:999px;
+    padding:5px 9px;
+  }
+
+  /* ── 본문 ─────────────────────────────── */
+  main{flex:1;padding:16px 18px 152px}
+  .panel{display:none;animation:panelIn .34s cubic-bezier(.22,.9,.3,1)}
+  .panel.active{display:block}
+  @keyframes panelIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  .hero{margin:0 2px 14px}
+  .hero h1{
+    margin:0 0 7px;font-size:22px;line-height:1.36;letter-spacing:-1px;font-weight:800;
+  }
+  .hero h1 em{font-style:normal;color:var(--accent);position:relative}
+  .hero h1 em::after{
+    content:"";position:absolute;left:0;right:0;bottom:1px;height:7px;
+    background:linear-gradient(90deg,#F6D9A8,rgba(246,217,168,0));
+    border-radius:6px;z-index:-1;
+  }
+  .hero p{margin:0;font-size:12.5px;line-height:1.6;color:var(--ink-2);letter-spacing:-.35px}
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:15px 15px 16px;
+    box-shadow:var(--shadow);
+  }
+  .card + .card{margin-top:12px}
+
+  .card-title{
+    display:flex;align-items:center;gap:7px;
+    font-size:13px;font-weight:700;letter-spacing:-.3px;margin:0 0 12px;
+  }
+  .card-title .ico{font-size:14px}
+  .card-title .hint{margin-left:auto;font-size:11px;font-weight:500;color:var(--ink-3)}
+
+  .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .field{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .field label{font-size:11.5px;font-weight:600;color:var(--ink-3);letter-spacing:-.2px;padding-left:2px}
+  input,select,textarea{
+    width:100%;font-family:inherit;font-size:15px;color:var(--ink);
+    background:#FDF9F3;border:1px solid var(--line);border-radius:12px;
+    padding:10px 11px;outline:none;letter-spacing:-.3px;
+    transition:border-color .16s, box-shadow .16s, background .16s;
+  }
+  textarea{resize:none;line-height:1.65;font-size:15px}
+  input:focus,select:focus,textarea:focus{
+    border-color:#DEBFA6;background:#fff;
+    box-shadow:0 0 0 3.5px rgba(200,150,110,.14);
+  }
+  select{
+    appearance:none;-webkit-appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239C8879' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;
+    background-position:right 10px center;
+    padding-right:28px;
+  }
+  ::placeholder{color:#BCAB9C}
+
+  .memo-label{display:flex;align-items:baseline;gap:6px;margin-bottom:6px;padding-left:2px}
+  .memo-label b{font-size:12px;font-weight:700;letter-spacing:-.25px}
+  .memo-label span{font-size:11px;color:var(--ink-3)}
+
+  .presets{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 13px}
+  .preset{
+    font-family:inherit;font-size:12px;font-weight:600;letter-spacing:-.25px;
+    color:#7E5D46;background:#FCF4E9;border:1px solid #EFE0CC;
+    border-radius:999px;padding:8px 11px;cursor:pointer;
+    transition:all .16s;white-space:nowrap;
+  }
+  .preset:active{transform:scale(.96)}
+  .presets.tight .preset{font-size:11px;padding:7px 9px;letter-spacing:-.3px}
+  .preset.on{
+    background:var(--accent-soft);border-color:#E9C3AF;color:var(--accent-deep);
+    box-shadow:0 6px 12px -10px rgba(196,96,60,.9);
+  }
+
+  .primary{
+    width:100%;border:0;cursor:pointer;font-family:inherit;
+    font-size:15px;font-weight:800;letter-spacing:-.4px;color:#fff;
+    background:linear-gradient(160deg,#CE6C45,#B1532F);
+    border-radius:14px;padding:15px 16px;
+    box-shadow:0 12px 22px -14px rgba(177,83,47,.95), inset 0 1px 0 rgba(255,255,255,.22);
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    transition:transform .14s, box-shadow .14s, filter .14s;
+  }
+  .primary:active{transform:translateY(1px) scale(.995);box-shadow:0 6px 14px -12px rgba(177,83,47,.9)}
+  .primary:disabled{filter:saturate(.75) brightness(.97);cursor:default}
+  .primary.is-loading{background:linear-gradient(160deg,#C08A6E,#A97458)}
+  .spinner{
+    width:15px;height:15px;border-radius:50%;
+    border:2px solid rgba(255,255,255,.45);border-top-color:#fff;
+    animation:spin .7s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ── 결과 ─────────────────────────────── */
+  .results-bar{
+    display:flex;align-items:center;gap:8px;
+    margin:20px 2px 10px;
+  }
+  .results-bar h2{margin:0;font-size:14px;font-weight:800;letter-spacing:-.35px}
+  .results-bar .count{
+    font-size:10.5px;font-weight:700;color:var(--accent-deep);
+    background:var(--accent-soft);border-radius:999px;padding:3px 8px;
+  }
+  .regen{
+    margin-left:auto;border:1px solid var(--line);background:#fff;
+    font-family:inherit;font-size:11.5px;font-weight:700;color:var(--ink-2);
+    border-radius:999px;padding:7px 12px;cursor:pointer;letter-spacing:-.2px;
+    transition:all .15s;
+  }
+  .regen:active{transform:scale(.96)}
+  .regen .ico{font-size:11px}
+
+  .result{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;
+    overflow:hidden;box-shadow:var(--shadow);
+    animation:rise .5s cubic-bezier(.22,.9,.3,1) both;
+  }
+  .result + .result{margin-top:11px}
+  @keyframes rise{from{opacity:0;transform:translateY(14px) scale(.99)}to{opacity:1;transform:none}}
+
+  .result-head{
+    display:flex;align-items:center;gap:9px;
+    padding:12px 14px;
+    background:#FFFCF7;border-bottom:1px solid var(--line-2);
+  }
+  .ch-dot{
+    width:26px;height:26px;border-radius:9px;flex:0 0 auto;
+    display:grid;place-items:center;font-size:11.5px;font-weight:800;letter-spacing:-.5px;
+  }
+  .naver .ch-dot{background:#E6F7EC;color:#0E9E4B}
+  .daangn .ch-dot{background:#FFEEE0;color:#E85F0B}
+  .insta .ch-dot{background:#FCE9F1;color:#D6336C}
+  .result-head b{font-size:13px;font-weight:700;letter-spacing:-.3px}
+  .result-head .sub{font-size:10.5px;color:var(--ink-3);margin-top:1px;letter-spacing:-.2px}
+  .result-head .len{
+    margin-left:auto;font-size:10.5px;color:var(--ink-3);
+    border:1px solid var(--line-2);border-radius:999px;padding:3px 7px;background:#fff;
+  }
+  .result-body{
+    padding:13px 15px 14px;
+    font-size:13.5px;line-height:1.78;letter-spacing:-.3px;
+    white-space:pre-wrap;word-break:break-word;color:#3A2B21;
+  }
+  .result-body .hl{background:linear-gradient(180deg,transparent 62%,#FBEBC8 62%)}
+  .result-foot{
+    display:flex;align-items:center;gap:8px;
+    padding:0 14px 13px;
+  }
+  .btn-copy{
+    font-family:inherit;font-size:12.5px;font-weight:700;letter-spacing:-.2px;
+    color:#8A5A3B;background:#FDF7EF;border:1px solid #E7D5BF;
+    border-radius:11px;padding:9px 13px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:6px;
+    transition:all .16s;
+  }
+  .btn-copy:active{transform:scale(.97)}
+  .btn-copy.done{background:#EAF5EE;border-color:#BFDCC8;color:#3F7A55}
+  .foot-note{font-size:10.5px;color:var(--ink-3);letter-spacing:-.2px;margin-left:auto;text-align:right;line-height:1.45}
+
+  .skeleton{
+    height:190px;border-radius:18px;margin-top:11px;
+    background:linear-gradient(100deg,#FBF3E8 20%,#FFF9F1 38%,#FBF3E8 56%);
+    background-size:220% 100%;
+    animation:shimmer 1.15s linear infinite;
+    border:1px solid var(--line-2);
+  }
+  @keyframes shimmer{to{background-position:-120% 0}}
+
+  /* ── 리뷰 탭 ──────────────────────────── */
+  .label-row{display:flex;align-items:baseline;margin-bottom:6px;padding-left:2px}
+  .label-row b{font-size:12px;font-weight:700;letter-spacing:-.25px}
+  .label-row .count{margin-left:auto;font-size:11px;color:var(--ink-3)}
+
+  .tone-row{display:flex;align-items:center;gap:10px;margin:13px 0 14px}
+  .tone-row .t-label{font-size:12px;font-weight:700;color:var(--ink-3);letter-spacing:-.2px}
+  .segmented{
+    display:flex;gap:2px;background:#F7EFE3;border:1px solid var(--line);
+    border-radius:11px;padding:3px;flex:1;
+  }
+  .segmented button{
+    flex:1;font-family:inherit;font-size:12.5px;font-weight:600;letter-spacing:-.25px;
+    color:var(--ink-3);background:none;border:0;border-radius:8px;
+    padding:7px 4px;cursor:pointer;transition:all .16s;
+  }
+  .segmented button.active{
+    background:#fff;color:var(--accent-deep);font-weight:800;
+    box-shadow:0 3px 8px -5px rgba(84,52,32,.6);
+  }
+
+  .tag-row{display:flex;gap:6px;flex-wrap:wrap;padding:0 0 11px}
+  .tag{
+    font-size:10.5px;font-weight:700;letter-spacing:-.15px;
+    color:#7E5D46;background:#FCF4E9;border:1px solid #EFE0CC;
+    border-radius:999px;padding:4px 9px;
+  }
+  .tag.warn{color:#A5522F;background:#FDEEE7;border-color:#F0CDBD}
+
+  .tip{
+    margin:0 14px 14px;padding:11px 12px 11px 13px;
+    background:#FBF4E7;border-left:3px solid var(--gold);border-radius:0 12px 12px 0;
+    font-size:11.5px;line-height:1.7;color:#6E563C;letter-spacing:-.25px;
+  }
+  .tip b{color:#8A6A2F;font-weight:800}
+  .tip .t{display:block;font-size:10.5px;font-weight:800;color:#A9863F;letter-spacing:.1px;margin-bottom:3px}
+
+  /* ── 요금제 탭 ─────────────────────────── */
+  .plan{
+    background:var(--card);border:1px solid var(--line);border-radius:20px;
+    padding:17px 16px 16px;position:relative;box-shadow:var(--shadow);
+    animation:rise .5s cubic-bezier(.22,.9,.3,1) both;
+  }
+  .plan + .plan{margin-top:12px}
+  .plan.pro{
+    background:linear-gradient(165deg,#3B2A20 0%,#2C1E17 100%);
+    border-color:#3B2A20;color:#FFF6EA;
+    box-shadow:0 22px 40px -26px rgba(44,30,23,.95);
+  }
+  .plan-top{display:flex;align-items:center;gap:8px;margin-bottom:3px}
+  .plan-name{font-size:15px;font-weight:800;letter-spacing:-.4px}
+  .plan-desc{font-size:11.5px;color:var(--ink-3);letter-spacing:-.2px}
+  .pro .plan-desc{color:#C7B2A0}
+  .badge{
+    margin-left:auto;font-size:10px;font-weight:800;letter-spacing:.2px;
+    color:#3A2718;background:linear-gradient(150deg,#F2CE8B,#E2AE5C);
+    border-radius:999px;padding:4px 9px;
+  }
+  .price{display:flex;align-items:baseline;gap:5px;margin:10px 0 13px}
+  .price b{font-size:26px;font-weight:800;letter-spacing:-1.1px}
+  .price span{font-size:12px;color:var(--ink-3);letter-spacing:-.2px}
+  .pro .price span{color:#BEA795}
+  .price .was{font-size:11.5px;color:#B49A86;text-decoration:line-through;margin-left:4px}
+
+  ul.feats{list-style:none;margin:0 0 15px;padding:0;display:flex;flex-direction:column;gap:8px}
+  ul.feats li{
+    display:flex;gap:8px;font-size:12.5px;line-height:1.5;letter-spacing:-.3px;color:#4C3A2E;
+  }
+  .pro ul.feats li{color:#EADCCB}
+  ul.feats li .ck{
+    flex:0 0 auto;width:15px;height:15px;border-radius:50%;
+    background:#F3E4D3;color:#B07A4A;display:grid;place-items:center;
+    font-size:9px;font-weight:900;margin-top:2px;
+  }
+  .pro ul.feats li .ck{background:rgba(242,206,139,.2);color:#F2CE8B}
+  ul.feats li.off{color:#AC9A8C}
+  ul.feats li.off .ck{background:#F5EEE6;color:#C6B5A6}
+
+  .plan-btn{
+    width:100%;font-family:inherit;font-size:13.5px;font-weight:800;letter-spacing:-.35px;
+    border-radius:13px;padding:13px;cursor:pointer;border:1px solid #E4D2BC;
+    background:#FFF9F1;color:#7E5238;transition:all .16s;
+  }
+  .plan-btn:active{transform:scale(.99)}
+  .pro .plan-btn{
+    background:linear-gradient(160deg,#F3D093,#E0AE5D);border-color:transparent;color:#33210F;
+    box-shadow:0 10px 20px -14px rgba(0,0,0,.9);
+  }
+
+  .compare{margin-top:14px}
+  .bar-row{margin-bottom:11px}
+  .bar-row:last-child{margin-bottom:0}
+  .bar-label{display:flex;align-items:baseline;font-size:11.5px;letter-spacing:-.3px;margin-bottom:5px}
+  .bar-label b{font-weight:700;color:var(--ink-2)}
+  .bar-label span{margin-left:auto;font-weight:800;color:var(--ink);font-size:11.5px}
+  .bar-track{height:9px;border-radius:99px;background:#F5EADC;overflow:hidden}
+  .bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#D9B492,#C0603C);width:0;transition:width .9s cubic-bezier(.22,.9,.3,1)}
+  .bar-fill.agency{background:linear-gradient(90deg,#E2D2C2,#BBA793)}
+  .compare-note{
+    margin-top:11px;padding-top:11px;border-top:1px dashed var(--line);
+    font-size:11.5px;line-height:1.65;color:var(--ink-2);letter-spacing:-.3px;
+  }
+  .compare-note b{color:var(--accent-deep)}
+
+  .demo-note{
+    margin-top:14px;padding:13px 14px;border-radius:15px;
+    background:repeating-linear-gradient(135deg,#FDF8F0,#FDF8F0 9px,#FBF2E4 9px,#FBF2E4 18px);
+    border:1px dashed #E5D2B7;
+    font-size:11.5px;line-height:1.7;color:#836A52;letter-spacing:-.25px;
+  }
+  .demo-note b{color:#8A5C33}
+
+  .faq{margin-top:14px}
+  .faq h3{font-size:12.5px;font-weight:800;letter-spacing:-.3px;margin:0 2px 8px;color:var(--ink-2)}
+  details{
+    background:#fff;border:1px solid var(--line);border-radius:13px;
+    padding:12px 13px;margin-bottom:8px;
+  }
+  details summary{
+    font-size:12.5px;font-weight:700;letter-spacing:-.3px;cursor:pointer;
+    list-style:none;display:flex;align-items:center;gap:8px;color:#45342A;
+  }
+  details summary::-webkit-details-marker{display:none}
+  details summary::after{content:"+";margin-left:auto;color:var(--ink-3);font-weight:700}
+  details[open] summary::after{content:"–"}
+  details p{margin:8px 0 0;font-size:11.5px;line-height:1.72;color:var(--ink-2);letter-spacing:-.25px}
+
+  .legal{
+    margin:18px 4px 0;font-size:10.5px;line-height:1.7;color:#AB9889;
+    text-align:center;letter-spacing:-.2px;
+  }
+
+  /* ── 하단 탭바 ─────────────────────────── */
+  .tabbar{
+    position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+    width:100%;max-width:430px;z-index:30;
+    display:grid;grid-template-columns:repeat(3,1fr);gap:4px;
+    padding:7px 12px calc(9px + env(safe-area-inset-bottom));
+    background:rgba(255,252,247,.99);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    border-top:1px solid rgba(235,223,209,.95);
+    box-shadow:0 -10px 30px -24px rgba(84,52,32,.9);
+  }
+  .tab{
+    font-family:inherit;border:0;background:none;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:3px;
+    padding:6px 0 5px;border-radius:13px;
+    font-size:10.5px;font-weight:700;letter-spacing:-.25px;color:#B5A294;
+    transition:color .18s;
+  }
+  .tab .tab-ico{
+    width:30px;height:24px;border-radius:9px;display:grid;place-items:center;
+    transition:background .18s, transform .18s;
+  }
+  .tab.active{color:var(--accent-deep)}
+  .tab.active .tab-ico{background:var(--accent-soft);transform:translateY(-1px)}
+  .tab svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+  /* ── 토스트 ───────────────────────────── */
+  .toast{
+    position:fixed;left:50%;bottom:96px;transform:translate(-50%,14px);
+    background:#2E211A;color:#FFF4E6;font-size:12.5px;font-weight:700;letter-spacing:-.3px;
+    padding:11px 17px;border-radius:999px;z-index:60;
+    box-shadow:0 16px 30px -16px rgba(0,0,0,.7);
+    opacity:0;pointer-events:none;transition:opacity .24s, transform .24s;
+    display:flex;align-items:center;gap:7px;white-space:nowrap;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="topbar">
+    <div class="brand-mark">☕</div>
+    <div class="brand-text">
+      <b>사장님 AI 비서</b>
+      <span id="brandSub">달빛커피 · 망원동</span>
+    </div>
+    <div class="demo-pill">샘플 데모</div>
+  </header>
+
+  <main>
+    <!-- ═══ 1. 홍보글 ═══ -->
+    <section class="panel active" id="panel-write">
+      <div class="hero">
+        <h1>오늘의 홍보글,<br><em>세 채널 한 번에</em></h1>
+        <p>가게 정보와 메모만 적으면 네이버·당근·인스타 문구가 동시에 나와요.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="ico">🏪</span>가게 정보<span class="hint">한 번만 저장해 두면 돼요</span></div>
+        <div class="field-grid">
+          <div class="field">
+            <label for="shopName">가게명</label>
+            <input id="shopName" value="달빛커피" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="shopDong">동네</label>
+            <input id="shopDong" value="망원동" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="shopKind">업종</label>
+            <select id="shopKind">
+              <option value="cafe">카페·디저트</option>
+              <option value="korean">한식·식당</option>
+              <option value="bunsik">분식·간식</option>
+              <option value="bbq">고기·술집</option>
+              <option value="bakery">베이커리</option>
+              <option value="brunch">브런치·양식</option>
+              <option value="etc">기타 가게</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="shopTone">말투</label>
+            <select id="shopTone">
+              <option value="polite">정중하게</option>
+              <option value="friendly" selected>친근하게</option>
+              <option value="lively">발랄하게</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="memo-label"><b>오늘의 한 줄 메모</b><span>대충 적어도 괜찮아요</span></div>
+        <textarea id="memo" rows="2" placeholder="예) 생딸기 라떼 신메뉴 출시, 금~일 1+1">생딸기 라떼 신메뉴 출시! 금~일요일 1+1</textarea>
+        <div class="presets" id="writePresets">
+          <button class="preset on" data-preset="new">🍓 신메뉴</button>
+          <button class="preset" data-preset="event">🎁 이벤트</button>
+          <button class="preset" data-preset="closed">🌙 휴무·영업안내</button>
+        </div>
+        <button class="primary" id="genWrite">홍보글 3종 만들기</button>
+      </div>
+
+      <div class="results-bar">
+        <h2>생성 결과</h2>
+        <span class="count" id="writeCount">3개 채널</span>
+        <button class="regen" id="regenWrite"><span class="ico">↻</span> 다른 문구로</button>
+      </div>
+      <div id="writeOut"></div>
+      <p class="legal">샘플 데모입니다 · 실제 발행은 사장님이 직접 하시면 돼요</p>
+    </section>
+
+    <!-- ═══ 2. 리뷰 답글 ═══ -->
+    <section class="panel" id="panel-review">
+      <div class="hero">
+        <h1>리뷰 답글,<br><em>3초면 충분해요</em></h1>
+        <p>손님 리뷰를 붙여 넣으면 상황에 맞는 답글 초안을 만들어 드려요.</p>
+      </div>
+
+      <div class="card">
+        <div class="label-row"><b>손님 리뷰</b><span class="count" id="reviewLen">0자</span></div>
+        <textarea id="reviewInput" rows="4" placeholder="리뷰 내용을 그대로 붙여 넣어 주세요"></textarea>
+        <div class="presets tight" id="reviewPresets">
+          <button class="preset" data-case="praise">👍 칭찬 리뷰</button>
+          <button class="preset" data-case="wait">⏳ 웨이팅 아쉬움</button>
+          <button class="preset" data-case="low">😥 별점 낮은 불만</button>
+        </div>
+        <div class="tone-row">
+          <span class="t-label">말투</span>
+          <div class="segmented" id="replyTone">
+            <button data-tone="polite" class="active">정중</button>
+            <button data-tone="friendly">친근</button>
+            <button data-tone="short">간결</button>
+          </div>
+        </div>
+        <button class="primary" id="genReply">답글 만들기</button>
+      </div>
+
+      <div class="results-bar">
+        <h2>답글 초안</h2>
+        <span class="count" id="replyCount" style="display:none">1개</span>
+        <button class="regen" id="regenReply"><span class="ico">↻</span> 다시 쓰기</button>
+      </div>
+      <div id="replyOut"></div>
+    </section>
+
+    <!-- ═══ 3. 요금제 ═══ -->
+    <section class="panel" id="panel-plans">
+      <div class="hero">
+        <h1>사장님께 맞는<br><em>가벼운 요금제</em></h1>
+        <p>대행사 없이, 매달 커피 몇 잔 값으로 시작해 보세요.</p>
+      </div>
+
+      <div class="plan">
+        <div class="plan-top">
+          <span class="plan-name">스타터</span>
+          <span class="plan-desc">혼자 하는 가게에 딱 맞게</span>
+        </div>
+        <div class="price"><b>19,900</b><span>원 / 월</span></div>
+        <ul class="feats">
+          <li><span class="ck">✓</span>홍보글 3채널 동시 생성 · 월 30회</li>
+          <li><span class="ck">✓</span>리뷰 답글 생성 · 월 50회</li>
+          <li><span class="ck">✓</span>매장 1곳 · 말투 프리셋 3종</li>
+          <li class="off"><span class="ck">·</span>해시태그 자동 추천 · 프로부터</li>
+          <li class="off"><span class="ck">·</span>단골 알림 문구 · 프로부터</li>
+        </ul>
+        <button class="plan-btn" data-plan="스타터">스타터로 시작하기</button>
+      </div>
+
+      <div class="plan pro">
+        <div class="plan-top">
+          <span class="plan-name">프로</span>
+          <span class="plan-desc">매일 올리는 가게에</span>
+          <span class="badge">가장 인기</span>
+        </div>
+        <div class="price"><b>29,900</b><span>원 / 월</span></div>
+        <ul class="feats">
+          <li><span class="ck">✓</span>홍보글 · 리뷰 답글 <b>무제한</b></li>
+          <li><span class="ck">✓</span>매장 3곳까지 관리</li>
+          <li><span class="ck">✓</span>해시태그 자동 추천</li>
+          <li><span class="ck">✓</span>단골 알림·이벤트 문구 (준비 중)</li>
+          <li><span class="ck">✓</span>월 1회 매장 소식 캘린더 제안</li>
+        </ul>
+        <button class="plan-btn" data-plan="프로">프로로 시작하기</button>
+      </div>
+
+      <div class="card compare">
+        <div class="card-title"><span class="ico">📊</span>대행사와 비교하면</div>
+        <div class="bar-row">
+          <div class="bar-label"><b>홍보 대행사 (월 단위 계약)</b><span>30~60만 원</span></div>
+          <div class="bar-track"><div class="bar-fill agency" data-w="100%"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label"><b>사장님 AI 비서 · 스타터</b><span>19,900원</span></div>
+          <div class="bar-track"><div class="bar-fill" data-w="5%"></div></div>
+        </div>
+        <div class="compare-note">
+          대행사 월 60만 원 기준, <b>약 30분의 1</b> 가격이에요. 계약 기간도, 미팅도 없이 필요한 날만 쓰면 됩니다.
+        </div>
+      </div>
+
+      <div class="demo-note">
+        <b>이 화면은 샘플(데모)입니다.</b> 실제 결제는 이뤄지지 않아요. 지금 보이는 문구도 정해진 문장 조합으로 만들어지는 예시라, 정식 버전에서는 AI가 가게 정보에 맞춰 새로 씁니다.
+      </div>
+
+      <div class="faq">
+        <h3>자주 묻는 질문</h3>
+        <details>
+          <summary>글을 몰라도 쓸 수 있나요?</summary>
+          <p>네. "오늘 생딸기 라떼 나왔어요"처럼 한 줄만 적으면 됩니다. 나머지 문장은 비서가 채워 드려요.</p>
+        </details>
+        <details>
+          <summary>네이버·당근·인스타에 바로 올라가나요?</summary>
+          <p>지금은 문구를 만들어 복사해 드리는 단계예요. 사장님이 각 앱에 붙여 넣으면 되고, 나중에는 예약 발행까지 붙일 수 있어요.</p>
+        </details>
+        <details>
+          <summary>중간에 그만둘 수 있나요?</summary>
+          <p>약정 없이 매달 결제예요. 필요 없는 달에는 해지하면 됩니다.</p>
+        </details>
+      </div>
+
+      <p class="legal">가격과 기능은 기획 단계의 예시입니다 · 정식 출시 전에 바뀔 수 있어요</p>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button class="tab active" data-tab="write">
+      <span class="tab-ico">
+        <svg viewBox="0 0 24 24"><path d="M3 11v2a1 1 0 0 0 1 1h2l4 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M16.5 9.5a3.5 3.5 0 0 1 0 5"/><path d="M19 7a6.5 6.5 0 0 1 0 10"/></svg>
+      </span>
+      홍보글
+    </button>
+    <button class="tab" data-tab="review">
+      <span class="tab-ico">
+        <svg viewBox="0 0 24 24"><path d="M20 15a3 3 0 0 1-3 3H8l-4 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3z"/><path d="M8 9h8M8 13h5"/></svg>
+      </span>
+      리뷰 답글
+    </button>
+    <button class="tab" data-tab="plans">
+      <span class="tab-ico">
+        <svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19"/><path d="M6.5 14.5h3"/></svg>
+      </span>
+      요금제
+    </button>
+  </nav>
+
+  <div class="toast" id="toast"><span>✓</span><span id="toastMsg">복사했어요</span></div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════
+   사장님 AI 비서 · 샘플 데모
+   백엔드 없이 동작하는 문장 조합 엔진
+   ═══════════════════════════════════════════ */
+(function(){
+  "use strict";
+
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
+
+  /* ── 업종 사전 ── */
+  const KINDS = {
+    cafe:   {label:"카페·디저트", place:"카페",   desc:"직접 내린 커피와 디저트를 준비하는", tag:"카페",   lines:["오늘도 정성껏 내린 한 잔으로 기다리고 있겠습니다.","따뜻한 한 잔에 마음까지 쉬어가시길 바랍니다."]},
+    korean: {label:"한식·식당",   place:"식당",   desc:"정성껏 차린 한 끼를 내는",           tag:"맛집",   lines:["오늘도 정갈하게 차려 기다리고 있겠습니다.","따뜻한 한 끼로 든든하게 챙겨 드리겠습니다."]},
+    bunsik: {label:"분식·간식",   place:"분식집", desc:"부담 없이 든든한 한 끼를 만드는",     tag:"분식",   lines:["오늘도 부담 없이 든든하게 챙겨 드릴게요.","가볍게 한 끼 하러 편하게 들러 주세요."]},
+    bbq:    {label:"고기·술집",   place:"고깃집", desc:"좋은 고기와 시원한 한잔을 준비하는",   tag:"고기집", lines:["오늘 저녁, 좋은 고기로 기다리고 있겠습니다.","시원한 한잔과 함께 편하게 다녀가세요."]},
+    bakery: {label:"베이커리",    place:"빵집",   desc:"매일 아침 구워 내는",                tag:"빵집",   lines:["오늘 아침 구운 빵으로 기다리고 있겠습니다.","갓 구운 빵 냄새로 반겨 드릴게요."]},
+    brunch: {label:"브런치·양식", place:"브런치 카페", desc:"느긋한 브런치를 준비하는",      tag:"브런치", lines:["느긋한 오전, 편하게 쉬다 가세요.","여유로운 한 끼로 기다리고 있겠습니다."]},
+    etc:    {label:"기타 가게",   place:"가게",   desc:"동네에서 오래 자리를 지켜 온",        tag:"동네가게", lines:["오늘도 편하게 들러 주세요.","늘 같은 자리에서 기다리고 있겠습니다."]}
+  };
+
+  /* ── 말투 ── */
+  const CLOSING = {
+    polite:   "방문해 주시는 한 분 한 분을 늘 감사히 생각하고 있습니다. 편하게 들러 주세요.",
+    friendly: "부담 없이 들러서 편하게 쉬다 가세요. 기다리고 있을게요!",
+    lively:   "놀러 오세요! 오늘도 신나게 준비해 두었어요 ✨"
+  };
+
+  const state = {
+    shop: "달빛커피",
+    dong: "망원동",
+    kind: "cafe",
+    tone: "friendly",
+    memo: "생딸기 라떼 신메뉴 출시! 금~일요일 1+1",
+    memoType: "new",
+    v: 0,
+    review: "",
+    reviewCase: null,
+    replyTone: "polite",
+    replyV: 0
+  };
+
+  /* ═══════════ 공용 유틸 ═══════════ */
+
+  function toast(msg){
+    const t = $("#toast");
+    $("#toastMsg").textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => t.classList.remove("show"), 2000);
+  }
+
+  function copyText(text, btn){
+    const done = () => {
+      if (btn){
+        const old = btn.innerHTML;
+        btn.classList.add("done");
+        btn.innerHTML = "✓ 복사 완료";
+        setTimeout(() => { btn.classList.remove("done"); btn.innerHTML = old; }, 1800);
+      }
+      toast("클립보드에 복사했어요");
+    };
+    const fallback = () => {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      try { document.execCommand("copy"); } catch(e){}
+      document.body.removeChild(ta);
+      done();
+    };
+    if (navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function esc(s){
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+
+  /* 메모 → 구조 분석 */
+  function analyze(memo, presetType){
+    const text = (memo || "").trim();
+    const rows = text.split(/\n+/).map(s => s.trim()).filter(Boolean);
+    const headline = rows[0] || "";
+    const details = [];
+    rows.slice(1).forEach(r => r.split(/[,、·]+/).forEach(s => {
+      const t = s.trim().replace(/^[-•]\s*/, "");
+      if (t) details.push(t);
+    }));
+
+    const menuMatch = text.match(/([가-힣A-Za-z0-9\s]{2,18}?)\s*(?:신메뉴|신상품|신상|출시|리뉴얼)/);
+    const menu = menuMatch ? menuMatch[1].trim().replace(/\s+/g," ") : null;
+
+    const periodMatch = text.match(/((?:이번\s*주\s*|이번\s*주말\s*)?[월화수목금토일](?:요일)?\s*(?:~|-|–|부터)\s*[월화수목금토일](?:요일)?)/);
+    const period = periodMatch ? periodMatch[1].replace(/\s*~\s*/,"~").replace(/\s*-\s*/,"~") : null;
+
+    const benefitMatch = text.match(/(1\s*\+\s*1|원플러스원|원\s*\+\s*원|\d+\s*%\s*할인|반값|무료\s*증정|무료|사은품|증정|쿠폰)/);
+    const benefit = benefitMatch ? benefitMatch[1].replace(/\s+/g,"") : null;
+
+    const itemMatch = text.match(/([가-힣A-Za-z0-9]{2,12}?)\s*(?:1\s*\+\s*1|원플러스원|원\s*\+\s*원|\d+\s*%\s*할인|반값|무료\s*증정|증정|사은품|쿠폰)/);
+    const item = itemMatch ? itemMatch[1].trim() : null;
+
+    let type = presetType;
+    if (!type){
+      if (/휴무|휴점|쉬어|연휴|임시\s*휴/.test(text)) type = "closed";
+      else if (/1\s*\+\s*1|원플러스원|할인|이벤트|증정|사은|쿠폰/.test(text)) type = "event";
+      else if (/신메뉴|신상|출시|리뉴얼|새로/.test(text)) type = "new";
+      else type = "notice";
+    }
+    if (!text) type = "notice";
+
+    return {text: text, headline: headline, details: details, menu: menu, period: period, benefit: benefit, item: item, type: type};
+  }
+
+  function ensureSentence(s){
+    const t = (s || "").trim();
+    if (!t) return "";
+    if (/[.!?~]$/.test(t)) return t;
+    if (/(다|요|까|죠|네요|음|함)$/.test(t)) return t + ".";
+    return t + ".";
+  }
+
+  function pick(arr, v){ return arr[v % arr.length]; }
+
+  /* 받침 유무에 따라 조사를 고른다 */
+  function josa(word, withBatchim, without){
+    const w = String(word || "").trim();
+    if (!w) return withBatchim;
+    const c = w.charCodeAt(w.length - 1);
+    if (c >= 0xAC00 && c <= 0xD7A3) return ((c - 0xAC00) % 28) !== 0 ? withBatchim : without;
+    return withBatchim;
+  }
+
+  /* 빈 줄이 겹치지 않도록 정리 */
+  function tidy(lines){
+    return lines.join("\n").replace(/\n{3,}/g, "\n\n").replace(/[ \t]+\n/g, "\n").trim();
+  }
+
+  /* 유형별 핵심 한 문장 */
+  function mainLine(info){
+    if (info.type === "new"){
+      return info.menu ? `${info.menu}, 새로 준비했습니다.` : ensureSentence(info.headline || "새 메뉴를 준비했습니다");
+    }
+    if (info.type === "event" && info.benefit){
+      const bits = [];
+      if (info.period) bits.push(info.period);
+      const thing = info.menu || info.item;
+      if (thing) bits.push(thing);
+      bits.push(info.benefit);
+      return `${bits.join(" ")} 이벤트를 진행합니다.`;
+    }
+    return ensureSentence(info.headline || "가게 소식을 전해드립니다");
+  }
+
+  /* ═══════════ 1. 네이버 플레이스 소식 ═══════════ */
+  function buildNaver(c){
+    const K = KINDS[c.kind], info = c.info, v = c.v;
+    const title = pick({
+      new:    ["새 메뉴가 나왔어요", "신메뉴 출시 안내", "오늘부터 만나는 새 메뉴"],
+      event:  ["이번 주 이벤트 안내", "고맙습니다, 작은 이벤트", "주말 한정 혜택 안내"],
+      closed: ["휴무 일정 안내", "영업 일정 안내", "잠시 쉬어갑니다"],
+      notice: ["가게 소식 안내", "오늘의 소식", "반가운 소식"]
+    }[info.type], v);
+
+    const greet = c.tone === "polite"
+      ? `안녕하세요, ${c.dong}에서 ${K.desc} ${c.shop}입니다.`
+      : c.tone === "friendly"
+        ? `${c.dong} 이웃님들, ${K.desc} ${c.shop}입니다.`
+        : `안녕하세요! ${c.dong} ${K.desc} ${c.shop}${josa(c.shop, "이에요", "예요")} ☀️`;
+
+    const intro = {
+      new:    pick(["새로운 소식이 생겨 이렇게 알려드립니다.", "기다리시던 메뉴를 준비해서 소식 전해드려요.", "오늘부터 새 메뉴로 인사드립니다."], v),
+      event:  pick(["고맙다는 마음을 담아 작은 이벤트를 준비했습니다.", "이번 주, 잠깐이지만 혜택을 준비했어요.", "감사한 마음을 이벤트로 전해드립니다."], v),
+      closed: "영업 일정을 미리 안내드립니다.",
+      notice: pick(["가게 소식을 전해드립니다.", "오늘의 소식을 짧게 알려드릴게요.", "반가운 소식이 있어 전해드립니다."], v)
+    }[info.type];
+
+    const lines = [];
+    lines.push(`[${c.shop}] ${title}`);
+    lines.push("");
+    lines.push(greet);
+    if (intro) lines.push(intro);
+    lines.push("");
+
+    /* 핵심 문장 */
+    lines.push(mainLine(info));
+
+    /* 불릿 */
+    const bullets = [];
+    const isEvent = info.type === "event" && !!info.benefit;
+    const isOnePlusOne = /1\+1|원플러스원|원\+원/.test(info.benefit || "");
+    if (info.type === "new" && info.menu) bullets.push(`· 새 메뉴 — ${info.menu}`);
+    if (info.period && !isEvent) bullets.push(`· 기간 — ${info.period}`);
+    if (info.benefit && !isEvent){
+      bullets.push(`· 혜택 — ${info.benefit}${isOnePlusOne ? " (매장 주문 시 자동 적용)" : ""}`);
+    }
+    if (isEvent){
+      bullets.push(isOnePlusOne
+        ? "· 참여 방법 — 매장에서 주문하실 때 자동 적용"
+        : "· 참여 방법 — 매장에서 말씀해 주시면 적용해 드려요");
+    }
+    info.details.forEach(s => bullets.push(`· ${s}`));
+
+    if (bullets.length){
+      lines.push(bullets.join("\n"));
+    }
+
+    lines.push("");
+    lines.push(info.type === "closed" ? "다음 영업일에 더 반갑게 인사드리겠습니다." : K.lines[v % K.lines.length]);
+    lines.push(CLOSING[c.tone]);
+    lines.push("");
+    lines.push(`📍 ${c.dong} · ${c.shop}`);
+    lines.push("궁금한 점은 네이버 플레이스 톡톡으로 편하게 남겨 주세요.");
+
+    return tidy(lines);
+  }
+
+  /* ═══════════ 2. 당근 동네소식 ═══════════ */
+  function buildDaangn(c){
+    const K = KINDS[c.kind], info = c.info, v = c.v;
+    const hello = c.tone === "lively"
+      ? `${c.dong} 이웃님들 안녕하세요!! 🙌`
+      : c.tone === "polite"
+        ? `${c.dong} 이웃 여러분, 안녕하세요 :)`
+        : `${c.dong} 이웃님들 안녕하세요 👋`;
+
+    const opener = {
+      new:    pick(["새 메뉴가 나왔어요!", "이번에 새로운 메뉴를 준비했어요.", "새로 만든 메뉴 소식 들고 왔어요."], v),
+      event:  pick(["이번 주 작은 이벤트 있어요!", "이웃님들께만 살짝 알려드리는 이벤트예요.", "이번 주말 혜택 소식이에요."], v),
+      closed: pick(["휴무 일정 미리 알려드려요.", "잠깐 쉬어가는 날이 있어요.", "영업 일정 안내드려요."], v),
+      notice: pick(["가게 소식 알려드려요.", "요즘 가게 이야기예요.", "반가운 소식이 있어요."], v)
+    }[info.type];
+
+    const lines = [];
+    lines.push(`${hello}`);
+    lines.push("");
+    lines.push(opener);
+
+    const mark = {new:"🍽", event:"🎁", closed:"🗓", notice:"📌"}[info.type];
+    lines.push(`${mark} ${mainLine(info)}`);
+
+    if (info.period && info.type !== "event") lines.push(`🗓 ${info.period}`);
+    if (info.benefit && info.type !== "event") lines.push(`🎁 ${info.benefit}`);
+
+    info.details.forEach(s => lines.push(`· ${s}`));
+
+    lines.push("");
+    lines.push(info.type === "closed"
+      ? pick(["쉬고 나서 더 반갑게 인사드릴게요!", "다음 영업일에 뵐게요 :)"], c.v)
+      : pick([
+          "퇴근길에 가볍게 들러 주세요. 포장도 환영이에요!",
+          "동네 오실 일 있으면 편하게 들러 주세요 :)",
+          "가까우니 부담 없이 들러 주세요. 기다리고 있을게요!"
+        ], c.v));
+    lines.push("");
+    lines.push(`📍 ${c.dong}, ${c.shop}`);
+    lines.push("궁금한 건 댓글이나 당근 채팅으로 주세요!");
+
+    return tidy(lines);
+  }
+
+  /* ═══════════ 3. 인스타 홍보글 + 해시태그 ═══════════ */
+  function buildInsta(c){
+    const K = KINDS[c.kind], info = c.info, v = c.v;
+
+    const hook = {
+      new:    pick(["오늘부터 만나요 ✨", "새로 나왔어요 🤎", "기다리던 그 메뉴 🫶"], v),
+      event:  pick(["이번 주만, 살짝 🤍", "이웃님들께만 🎁", "주말엔 여기로!"], v),
+      closed: pick(["잠깐 쉬어갑니다 🌙", "휴무 안내드려요 🗓", "잠시 문을 닫아요"], v),
+      notice: pick(["오늘의 소식 🌿", "가게 이야기 🤎", "작은 소식 하나"], v)
+    }[info.type];
+
+    const mood = {
+      cafe:   "따뜻한 한 잔에 마음을 담았어요.",
+      korean: "정성껏 차린 한 끼예요.",
+      bunsik: "부담 없이 든든하게.",
+      bbq:    "좋은 고기로 준비했어요.",
+      bakery: "매일 아침 갓 구워 냈어요.",
+      brunch: "느긋한 오전이 기다려요.",
+      etc:    "정성껏 준비했어요."
+    }[c.kind];
+
+    const lines = [];
+    lines.push(hook);
+
+    if (info.type === "new" && info.menu){
+      lines.push(`${info.menu}, 준비했어요.`);
+      lines.push(mood);
+    } else if (info.type === "event" && info.benefit){
+      lines.push(`${info.item ? info.item + " " : ""}${info.benefit} 이벤트예요.`);
+    } else {
+      lines.push(ensureSentence(info.headline || "가게 소식"));
+    }
+    lines.push("");
+
+    if (info.period) lines.push(`🗓 ${info.period}`);
+    if (info.benefit && info.type !== "event") lines.push(`🎁 ${info.benefit}`);
+
+    if (info.details.length){
+      lines.push("");
+      info.details.slice(0,2).forEach(s => lines.push(s));
+    }
+
+    lines.push("");
+    lines.push(info.type === "closed"
+      ? "쉬고 나서 더 반갑게 인사드릴게요!"
+      : c.tone === "lively"
+        ? "오늘도 신나게 준비해 뒀어요. 놀러 오세요! 🫧"
+        : c.tone === "polite"
+          ? "편안하게 다녀가세요. 오늘도 기다리고 있겠습니다."
+          : "가볍게 들러 주세요. 늘 반가워요 🤍");
+    lines.push("");
+    lines.push(`📍 ${c.dong} · ${c.shop}`);
+    lines.push("");
+    lines.push(buildTags(c, info));
+
+    return tidy(lines);
+  }
+
+  function buildTags(c, info){
+    const K = KINDS[c.kind];
+    const dong = c.dong.replace(/\s/g,"");
+    const shopTag = c.shop.replace(/\s/g,"");
+    const raw = [
+      "#" + dong + K.tag,
+      "#" + dong,
+      "#" + shopTag,
+      info.menu ? "#" + info.menu.replace(/\s/g,"") : "",
+      "#" + dong + "맛집",
+      "#" + dong + "가볼만한곳",
+      "#" + K.tag + "추천",
+      info.type === "new" ? "#신메뉴" : "#가게소식",
+      "#동네가게",
+      "#단골맛집",
+      "#오늘뭐먹지",
+      "#소소한일상"
+    ];
+    const out = [];
+    raw.forEach(t => { if (t && out.indexOf(t) < 0) out.push(t); });
+    return out.slice(0, 12).join(" ");
+  }
+
+  /* ═══════════ 렌더링 ═══════════ */
+  function resultCard(cls, badge, name, sub, body, idx){
+    const len = body.replace(/\s/g,"").length;
+    return `
+      <article class="result ${cls}" style="animation-delay:${idx * 70}ms">
+        <div class="result-head">
+          <span class="ch-dot">${badge}</span>
+          <div>
+            <b>${name}</b>
+            <div class="sub">${sub}</div>
+          </div>
+          <span class="len">${len}자</span>
+        </div>
+        <div class="result-body">${esc(body)}</div>
+        <div class="result-foot">
+          <button class="btn-copy" data-copy="1"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="margin-right:1px"><rect x="9" y="9" width="12" height="12" rx="2.6"/><path d="M15 5.6A2.6 2.6 0 0 0 12.4 3H5.6A2.6 2.6 0 0 0 3 5.6v6.8A2.6 2.6 0 0 0 5.6 15"/></svg> 복사하기</button>
+          <span class="foot-note">${sub}</span>
+        </div>
+      </article>`;
+  }
+
+  function bindCopies(root, texts){
+    $$(".btn-copy", root).forEach((b, i) => {
+      b.addEventListener("click", () => copyText(texts[i], b));
+    });
+  }
+
+  function renderWrite(animate){
+    const info = analyze(state.memo, state.memoType);
+    const ctx = {shop: state.shop, dong: state.dong, kind: state.kind, tone: state.tone, info: info, v: state.v};
+    const naver = buildNaver(ctx);
+    const daangn = buildDaangn(ctx);
+    const insta = buildInsta(ctx);
+
+    const out = $("#writeOut");
+    out.innerHTML =
+      resultCard("naver", "N", "네이버 플레이스 소식", "매장 소식 · 정보형", naver, 0) +
+      resultCard("daangn", "당", "당근 동네소식", "동네 이웃 · 친근형", daangn, 1) +
+      resultCard("insta", "IG", "인스타 홍보글 + 해시태그", "피드 · 감성형", insta, 2);
+
+    bindCopies(out, [naver, daangn, insta]);
+    $("#writeCount").textContent = "3개 채널";
+  }
+
+  /* 생성 버튼 (살짝 다듬는 시간을 줘서 실제처럼) */
+  function generateWrite(){
+    if (!state.memo.trim()){
+      toast("오늘의 메모를 먼저 적어 주세요");
+      $("#memo").focus();
+      return;
+    }
+    const btn = $("#genWrite");
+    btn.disabled = true;
+    btn.classList.add("is-loading");
+    btn.innerHTML = '<span class="spinner"></span> 사장님 문장으로 다듬는 중…';
+
+    /* 스켈레톤 */
+    $("#writeOut").innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
+    $("#writeCount").textContent = "만드는 중";
+
+    setTimeout(() => {
+      state.v = 0;
+      renderWrite(true);
+      btn.disabled = false;
+      btn.classList.remove("is-loading");
+      btn.innerHTML = "홍보글 3종 만들기";
+      toast("3개 채널 문구를 만들었어요");
+    }, 720);
+  }
+
+  /* ═══════════ 리뷰 분석 ═══════════ */
+  function detectReview(text){
+    const t = text || "";
+    const issues = [], points = [];
+
+    if (/웨이팅|대기|줄\s*서|기다|오래\s*걸/.test(t)) issues.push("웨이팅");
+    if (/불친절|응대|무뚝뚝|말투|인사/.test(t)) issues.push("응대");
+    if (/미지근|식었|차갑|온도/.test(t)) issues.push("음료 온도");
+    if (/비싸|가격|가성비/.test(t)) issues.push("가격");
+    if (/더럽|위생|청결|지저분/.test(t)) issues.push("청결");
+    if (/시끄|소음|시끌/.test(t)) issues.push("소음");
+    if (/주차/.test(t)) issues.push("주차");
+
+    const pos = t.replace(/불친절/g, "");
+    if (/친절|상냥|친근/.test(pos)) points.push("친절한 응대");
+    if (/맛있|맛있다|진하|고소|달콤|맛집/.test(t)) points.push("맛");
+    if (/분위기|조용|아늑|감성|인테리어/.test(t)) points.push("분위기");
+    if (/디저트|케이크|빵/.test(t)) points.push("디저트");
+
+    const strongNeg = /별로|실망|최악|불친절|미지근|다시는|환불|짜증|불쾌/.test(t) || /[123]\s*점/.test(t);
+
+    let cse;
+    if (!t.trim()) cse = "empty";
+    else if (strongNeg) cse = "low";
+    else if (/웨이팅|대기|기다/.test(t)) cse = "wait";
+    else cse = "praise";
+
+    return {case: cse, issues: issues, points: points};
+  }
+
+  function replyPraise(c){
+    const p = c.points.length ? c.points.slice(0,2).join("·") : "남겨 주신 이야기";
+    if (c.tone === "friendly"){
+      return `${c.shop} 사장이에요 :)\n리뷰 남겨 주셔서 정말 고마워요!\n말씀해 주신 ${p}, 하루 종일 기분 좋아지는 칭찬이었어요.\n다음에 오시면 더 반갑게 인사드릴게요. 또 들러 주세요!`;
+    }
+    if (c.tone === "short"){
+      return `안녕하세요, ${c.shop}입니다. 따뜻한 리뷰 감사합니다. 다음 방문에도 정성껏 모시겠습니다.`;
+    }
+    return `안녕하세요, ${c.shop} 사장입니다.\n소중한 리뷰 남겨 주셔서 감사합니다.\n말씀해 주신 ${p}, 하나하나 감사히 읽었습니다.\n${c.dong}에서 늘 같은 마음으로 준비하겠습니다. 다음에 오실 때도 편안하게 모시겠습니다.`;
+  }
+
+  function replyWait(c){
+    if (c.tone === "friendly"){
+      return `${c.shop} 사장이에요. 많이 기다리시게 해서 죄송해요.\n주말에 손님이 몰리면서 대기 안내가 부족했어요.\n다음 주부터는 대기 시간을 미리 알려드리고, 준비 순서도 손보려고 해요.\n기다린 시간만큼 아쉬우셨을 텐데 마음 써 주셔서 감사합니다. 다음엔 더 편하게 모실게요!`;
+    }
+    if (c.tone === "short"){
+      return `기다리시게 해서 죄송합니다. 주말 대기 안내를 개선하겠습니다. 다시 찾아 주시면 더 편하게 모시겠습니다.`;
+    }
+    return `안녕하세요, ${c.shop} 사장입니다.\n기다리시게 해서 정말 죄송합니다.\n주말에는 주문이 몰려 대기 시간이 길어졌습니다. 대기 안내와 준비 순서를 다시 정리해서, 같은 일이 반복되지 않도록 하겠습니다.\n맛있게 드셨다는 말씀은 감사히 받겠습니다. 다음에는 기다림 없이 편하게 모실 수 있도록 준비하겠습니다.`;
+  }
+
+  function replyLow(c){
+    const iss = c.issues.length ? c.issues.slice(0,2).join("·") : "불편했던 부분";
+    if (c.tone === "friendly"){
+      return `${c.shop} 사장이에요. 불편하셨다니 정말 죄송해요.\n말씀해 주신 ${iss} 부분은 바로 확인해서 고치겠습니다.\n좋지 않은 기억을 남겨 드린 점 무겁게 받아들이고 있어요.\n혹시 어떤 상황이었는지 알려 주시면 더 정확히 살펴보고 싶습니다. 편하게 DM 주세요.`;
+    }
+    if (c.tone === "short"){
+      return `불편을 드려 죄송합니다. 말씀해 주신 ${iss} 부분은 바로 확인해 개선하겠습니다. 다시 찾아 주시면 더 나은 모습으로 모시겠습니다.`;
+    }
+    return `안녕하세요, ${c.shop} 사장입니다.\n불편을 드려 정말 죄송합니다.\n말씀해 주신 ${iss} 부분은 바로 확인해서 개선하겠습니다.\n별점을 낮게 주신 만큼 무겁게 받아들이고 있습니다. 혹시 자세한 상황을 알려 주시면 더 정확히 살펴보고 싶습니다. 네이버 플레이스 톡톡이나 DM으로 편하게 연락 주세요.`;
+  }
+
+  function replyNeutral(c){
+    if (c.tone === "friendly") return `${c.shop} 사장이에요. 리뷰 남겨 주셔서 고마워요!\n다음에 오실 때도 편하게 모실게요. 또 들러 주세요 :)`;
+    if (c.tone === "short") return `안녕하세요, ${c.shop}입니다. 리뷰 감사합니다. 다음 방문에도 정성껏 모시겠습니다.`;
+    return `안녕하세요, ${c.shop} 사장입니다.\n소중한 리뷰 남겨 주셔서 감사합니다.\n${c.dong}에서 늘 정성껏 준비하겠습니다. 다음에 오실 때도 편안하게 모시겠습니다.`;
+  }
+
+  const TIPS = {
+    praise: ["<b>칭찬 리뷰</b>에는 감사 인사 다음에 구체적인 약속을 한 줄 넣어 보세요. 답글을 단 리뷰는 다른 손님에게도 보여서 재방문으로 이어지기 쉬워요.", "감사"],
+    wait:   ["<b>기다림 불만</b>은 '죄송합니다'보다 '이렇게 바꾸겠습니다'가 효과적이에요. 개선 약속을 하나만 구체적으로 적어 보세요.", "주의"],
+    low:    ["<b>별점이 낮은 리뷰</b>는 24시간 안에 답글을 다는 게 좋아요. 사과 → 개선 약속 → 다시 만날 기회 순서로, 변명은 넣지 마세요.", "주의"],
+    empty:  ["리뷰를 붙여 넣으면 상황(칭찬·웨이팅·불만)을 읽고 답글 초안을 만들어 드려요. 위의 예시 버튼으로 먼저 눌러 보세요.", "안내"]
+  };
+
+  function renderReply(animate){
+    const info = detectReview(state.review);
+    let cse = info.case;
+    if (state.reviewCase && cse !== "empty") cse = state.reviewCase;
+
+    const ctx = {shop: state.shop, dong: state.dong, points: info.points, issues: info.issues, tone: state.replyTone};
+    let body = "";
+    if (cse === "praise") body = replyPraise(ctx);
+    else if (cse === "wait") body = replyWait(ctx);
+    else if (cse === "low") body = replyLow(ctx);
+    else body = replyNeutral(ctx);
+
+    /* 다시 쓰기: 끝맺음 한 줄을 바꿔 준다 */
+    if (state.replyV % 2 === 1 && state.replyTone !== "short"){
+      const tail = {
+        praise:  {polite:"좋아하시던 메뉴는 미리 준비해 두겠습니다.", friendly:"좋아하시는 메뉴는 미리 챙겨 둘게요!", lively:"좋아하시는 메뉴는 미리 챙겨 둘게요!"},
+        wait:    {polite:"다음 방문 때는 기다림 없이 모실 수 있도록 미리 준비하겠습니다.", friendly:"다음엔 기다리지 않게 미리 준비해 둘게요!", lively:"다음엔 기다리지 않게 미리 준비해 둘게요!"},
+        low:     {polite:"다시 한 번 기회를 주시면 더 나은 모습으로 모시겠습니다.", friendly:"한 번만 더 기회 주시면 꼭 좋은 모습 보여드릴게요!", lively:"한 번만 더 기회 주시면 꼭 좋은 모습 보여드릴게요!"},
+        empty:   {polite:"오늘도 좋은 하루 되세요.", friendly:"오늘도 좋은 하루 보내세요 :)", lively:"오늘도 좋은 하루 보내세요!"}
+      }[cse === "empty" ? "empty" : cse];
+      body += "\n" + tail[state.replyTone];
+    }
+
+    const tags = [];
+    if (cse === "praise") tags.push('<span class="tag">😊 칭찬</span>');
+    if (cse === "wait") tags.push('<span class="tag warn">⏳ 웨이팅</span>');
+    if (cse === "low") tags.push('<span class="tag warn">😥 낮은 별점</span>');
+    info.points.slice(0,2).forEach(p => tags.push(`<span class="tag">#${p}</span>`));
+    info.issues.slice(0,2).forEach(p => tags.push(`<span class="tag warn">#${p}</span>`));
+
+    const toneLabel = {polite:"정중", friendly:"친근", short:"간결"}[state.replyTone];
+    const len = body.replace(/\s/g,"").length;
+
+    const out = $("#replyOut");
+    out.innerHTML = `
+      <article class="result" style="animation-delay:0ms">
+        <div class="result-head">
+          <span class="ch-dot" style="background:#FBEAE1;color:#B1532F">답</span>
+          <div>
+            <b>답글 초안</b>
+            <div class="sub">사장님 말투 · ${toneLabel}</div>
+          </div>
+          <span class="len">${len}자</span>
+        </div>
+        <div class="tag-row" style="padding:11px 14px 0">${tags.join("")}</div>
+        <div class="result-body" style="padding-top:11px">${esc(body)}</div>
+        <div class="result-foot">
+          <button class="btn-copy" data-copy="1"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="margin-right:1px"><rect x="9" y="9" width="12" height="12" rx="2.6"/><path d="M15 5.6A2.6 2.6 0 0 0 12.4 3H5.6A2.6 2.6 0 0 0 3 5.6v6.8A2.6 2.6 0 0 0 5.6 15"/></svg> 복사하기</button>
+          <span class="foot-note">그대로 붙여 넣어도 자연스러워요</span>
+        </div>
+        <div class="tip">
+          <span class="t">사장님 팁</span>
+          ${TIPS[cse === "empty" ? "empty" : cse][0]}
+        </div>
+      </article>`;
+    bindCopies(out, [body]);
+    $("#replyCount").style.display = "inline-block";
+    $("#replyCount").textContent = "1개";
+  }
+
+  function generateReply(){
+    if (!state.review.trim() && !state.reviewCase){
+      toast("리뷰를 붙여 넣거나 예시를 골라 주세요");
+      $("#reviewInput").focus();
+      return;
+    }
+    const btn = $("#genReply");
+    btn.disabled = true;
+    btn.classList.add("is-loading");
+    btn.innerHTML = '<span class="spinner"></span> 답글 다듬는 중…';
+    $("#replyOut").innerHTML = '<div class="skeleton" style="height:210px"></div>';
+
+    setTimeout(() => {
+      renderReply(true);
+      btn.disabled = false;
+      btn.classList.remove("is-loading");
+      btn.innerHTML = "답글 만들기";
+      toast("답글 초안을 만들었어요");
+    }, 620);
+  }
+
+  /* ═══════════ 탭 전환 ═══════════ */
+  function switchTab(name){
+    $$(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === name));
+    $$(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + name));
+    window.scrollTo({top:0, behavior:"smooth"});
+    if (name === "plans"){
+      setTimeout(() => {
+        $$(".bar-fill").forEach(b => { b.style.width = b.dataset.w || "0%"; });
+      }, 120);
+    }
+  }
+
+  /* ═══════════ 이벤트 연결 ═══════════ */
+  function updateBrand(){
+    $("#brandSub").textContent = `${state.shop} · ${state.dong}`;
+  }
+
+  $("#shopName").addEventListener("input", e => {
+    state.shop = e.target.value.trim() || "우리 가게";
+    updateBrand();
+  });
+  $("#shopDong").addEventListener("input", e => {
+    state.dong = e.target.value.trim() || "우리 동네";
+    updateBrand();
+  });
+  $("#shopKind").addEventListener("change", e => { state.kind = e.target.value; });
+  $("#shopTone").addEventListener("change", e => { state.tone = e.target.value; });
+  $("#memo").addEventListener("input", e => {
+    state.memo = e.target.value;
+    state.memoType = null;
+    $$("#writePresets .preset").forEach(p => p.classList.remove("on"));
+  });
+
+  $$("#writePresets .preset").forEach(p => {
+    p.addEventListener("click", () => {
+      const map = {
+        new: "생딸기 라떼 신메뉴 출시! 금~일요일 1+1",
+        event: "이번 주 금~일, 아메리카노 1+1 이벤트",
+        closed: "11월 30일(일) 임시 휴무입니다. 다음 날부터 정상 영업해요"
+      };
+      const k = p.dataset.preset;
+      state.memoType = k;
+      state.memo = map[k];
+      $("#memo").value = map[k];
+      $$("#writePresets .preset").forEach(x => x.classList.toggle("on", x === p));
+    });
+  });
+
+  $("#genWrite").addEventListener("click", generateWrite);
+  $("#regenWrite").addEventListener("click", () => {
+    if (!state.memo.trim()){ toast("오늘의 메모를 먼저 적어 주세요"); return; }
+    state.v += 1;
+    renderWrite(true);
+    toast("다른 문구로 다시 만들었어요");
+  });
+
+  /* 리뷰 */
+  const REVIEW_SAMPLES = {
+    praise: "커피가 진하고 맛있어요! 사장님도 친절하시고 매장도 조용해서 자주 올 것 같아요. 디저트도 다 맛있었습니다 :)",
+    wait: "주말이라 그런지 30분 넘게 기다렸어요. 커피는 맛있었지만 기다린 시간에 비해 조금 아쉬웠습니다.",
+    low: "3점. 라떼가 미지근하게 나왔고 직원분 응대도 불친절했어요. 재방문은 고민되네요."
+  };
+
+  $("#reviewInput").addEventListener("input", e => {
+    state.review = e.target.value;
+    state.reviewCase = null;
+    $("#reviewLen").textContent = e.target.value.length + "자";
+    $$("#reviewPresets .preset").forEach(p => p.classList.remove("on"));
+  });
+
+  $$("#reviewPresets .preset").forEach(p => {
+    p.addEventListener("click", () => {
+      const k = p.dataset.case;
+      state.reviewCase = k;
+      state.review = REVIEW_SAMPLES[k];
+      $("#reviewInput").value = REVIEW_SAMPLES[k];
+      $("#reviewLen").textContent = state.review.length + "자";
+      $$("#reviewPresets .preset").forEach(x => x.classList.toggle("on", x === p));
+    });
+  });
+
+  $$("#replyTone button").forEach(b => {
+    b.addEventListener("click", () => {
+      state.replyTone = b.dataset.tone;
+      $$("#replyTone button").forEach(x => x.classList.toggle("active", x === b));
+      if (state.review && $("#replyOut").children.length) renderReply(true);
+    });
+  });
+
+  $("#genReply").addEventListener("click", generateReply);
+  $("#regenReply").addEventListener("click", () => {
+    if (!state.review.trim() && !state.reviewCase){ toast("리뷰를 먼저 넣어 주세요"); return; }
+    state.replyV += 1;
+    renderReply(true);
+    toast("답글을 다시 다듬었어요");
+  });
+
+  $$(".tab").forEach(t => t.addEventListener("click", () => switchTab(t.dataset.tab)));
+
+  $$(".plan-btn").forEach(b => {
+    b.addEventListener("click", () => {
+      toast(b.dataset.plan + " 플랜은 데모라 결제가 진행되지 않아요");
+    });
+  });
+
+  /* ── 첫 화면: 결과가 바로 보이도록 미리 생성 ── */
+  renderWrite(false);
+  updateBrand();
+
+  /* 테스트용 훅 */
+  window.__sajang = {state: state, switchTab: switchTab, renderReply: renderReply, renderWrite: renderWrite};
+})();
+</script>
+</body>
+</html>
